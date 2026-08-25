@@ -1,0 +1,35 @@
+ASUS TUF Gaming F15 FX507VV
+Captured deep-suspend failure excerpts
+
+NOTE:
+This file contains exact short excerpts preserved during the investigation.
+It is not a complete journal export.
+
+Observed failed deep suspend sequence:
+
+PM: suspend entry (deep)
+
+No matching successful:
+
+PM: suspend exit
+
+was observed before the machine had to be force-powered off.
+
+A later controlled deep test using an RTC alarm and systemd suspend showed the NVIDIA suspend service completing normally before the platform transition:
+
+nvidia-suspend.service: Deactivated successfully
+Finished nvidia-suspend.service
+PM: suspend entry (deep)
+
+Again, no successful suspend exit was recorded before forced restart.
+
+This behavior persisted across:
+- kernel 7.0.0-30-generic
+- kernel 7.0.0-29-generic
+- temporary kernel 6.8.0-138-generic
+- NVIDIA server-open driver
+- NVIDIA proprietary driver
+- Intel-only PRIME mode
+
+Interpretation used in the repository:
+The evidence does not support a simple NVIDIA-only or single-kernel explanation. The real deep/platform sleep transition remained the failing path.
