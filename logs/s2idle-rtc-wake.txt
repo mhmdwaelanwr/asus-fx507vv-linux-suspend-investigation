@@ -1,0 +1,27 @@
+ASUS TUF Gaming F15 FX507VV
+Captured s2idle + RTC wake excerpts
+
+NOTE:
+This file contains exact short excerpts preserved during the investigation.
+It is not a complete journal export.
+
+Controlled test command:
+
+sudo sh -c 'echo s2idle > /sys/power/mem_sleep'
+sudo rtcwake -m no -s 45 && sudo systemctl suspend
+
+Result:
+The machine resumed successfully when the RTC alarm fired.
+
+Relevant PM debug output from a later controlled s2idle test:
+
+PM: suspend-to-idle
+PM: Triggering wakeup from IRQ 9
+ACPI: PM: ACPI fixed event wakeup
+PM: resume from suspend-to-idle
+
+This established that:
+- s2idle resume itself works on the tested machine;
+- the RTC can wake it;
+- the original problem is not a total inability of Linux to resume;
+- deep/S3 and individual wake-source behavior must be treated separately.
