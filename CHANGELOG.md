@@ -2,6 +2,22 @@
 
 All notable investigation milestones are documented here.
 
+## 2026-08-26 — Evidence packaging and workaround documentation
+
+### Added
+
+- Dedicated `docs/WORKAROUND.md` with the exact `s2idle` configuration, verification steps, temporary test procedure, limitations, and rollback instructions.
+- `logs/deep-suspend-failure.txt` with preserved failed-`deep` excerpts.
+- `logs/s2idle-rtc-wake.txt` with preserved successful RTC-backed `s2idle` wake excerpts.
+- `logs/pm-trace.txt` documenting the `pm_trace` hash result and why it was not treated as root cause.
+- `logs/aml-trace-power-button.txt` documenting AML tracer verification and the controlled internal Power-button test.
+- `acpi/README.md` with focused FADT/DSDT/EC extracts used by the investigation.
+- `BUG_REPORT.md`, an upstream-ready report draft with reproduction steps and maintainer questions.
+
+### Changed
+
+- Expanded `README.md` with quick links, a dedicated evidence section, and direct links to the workaround and upstream report draft.
+
 ## 2026-08-26 — Initial public documentation
 
 ### Added
