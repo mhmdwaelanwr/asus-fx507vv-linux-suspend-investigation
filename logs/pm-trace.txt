@@ -1,0 +1,25 @@
+ASUS TUF Gaming F15 FX507VV
+pm_trace captured output
+
+NOTE:
+This file records the short pm_trace output preserved during the investigation.
+pm_trace hashes can collide and must not be treated as definitive device attribution.
+
+After enabling pm_trace and reproducing a failed suspend, the next boot showed:
+
+PM: Magic number: 0:49:526
+PM: hash matches drivers/base/power/main.c:1500
+usb usb3-port9: hash matches
+faux: hash matches
+
+The matching usb3-port9 was then inspected and found to be unused / not attached:
+
+connect_type = not used
+state = not attached
+over_current_count = 0
+runtime_status = active
+
+Conclusion:
+The usb3-port9 result was treated as a likely pm_trace hash collision / false positive and was not accepted as the root cause.
+
+pm_trace was disabled again after testing.
