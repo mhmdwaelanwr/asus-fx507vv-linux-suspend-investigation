@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If this investigation helps your research, debugging, or bug report, please cite the repository."
+title: "ASUS TUF Gaming F15 FX507VV — Linux Suspend/Resume Investigation"
+type: dataset
+authors:
+  - family-names: "mhmdwaelanwr"
+repository-code: "https://github.com/mhmdwaelanwr/asus-fx507vv-linux-suspend-investigation"
+url: "https://github.com/mhmdwaelanwr/asus-fx507vv-linux-suspend-investigation"
+license: "CC-BY-4.0"
+date-released: 2026-08-26
+abstract: >-
+  Reproducible investigation of Linux suspend/resume behavior on an ASUS TUF
+  Gaming F15 FX507VV, including deep/S3 versus s2idle testing, NVIDIA and Intel
+  isolation tests, RTC/lid/USB wake verification, ACPI/EC analysis, AML tracing,
+  captured evidence, and a stable s2idle workaround.
+keywords:
+  - linux
+  - suspend
+  - s2idle
+  - ACPI
+  - embedded controller
+  - ASUS TUF
+  - FX507VV
+  - NVIDIA
+  - power management
