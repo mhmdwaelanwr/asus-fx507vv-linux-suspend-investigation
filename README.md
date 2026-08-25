@@ -120,6 +120,14 @@ This points toward an issue in the **firmware / embedded-controller / ACPI wake-
 
 Some suspend tests can leave the machine unable to resume and require a forced shutdown. Do not reproduce `deep` tests on important unsaved work. RTC backup wake is useful for `s2idle` testing, but did not recover the tested `deep` failure.
 
+## License
+
+The original documentation and investigation material in this repository is licensed under **Creative Commons Attribution 4.0 International (CC BY 4.0)** unless otherwise noted.
+
+You may share and adapt the material, including commercially, provided appropriate attribution is given and changes are indicated.
+
+See [LICENSE](LICENSE) for the repository license notice and the official CC BY 4.0 legal terms.
+
 ## Status
 
 **Investigation paused with a stable practical workaround.** Future testing can continue from the documented state without repeating the entire isolation process.
