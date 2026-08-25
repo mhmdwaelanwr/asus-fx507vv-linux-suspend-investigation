@@ -6,7 +6,19 @@ The investigation started with a severe failure mode: the laptop could enter sus
 
 The main finding is that **`deep`/S3 is unreliable on this machine, while `s2idle` resumes successfully through several wake sources**. The internal Power button still does not wake the laptop from `s2idle` in the tested configuration.
 
-> This repository documents observed behavior, controlled tests, ACPI/EC analysis, and a practical workaround. It does **not** claim a complete firmware-level fix.
+> This repository documents observed behavior, controlled tests, ACPI/EC analysis, captured evidence, and a practical workaround. It does **not** claim a complete firmware-level fix.
+
+## Quick links
+
+- **[Practical workaround / current fix](docs/WORKAROUND.md)**
+- **[Full investigation](INVESTIGATION.md)**
+- **[Controlled test matrix](docs/TEST_MATRIX.md)**
+- **[ACPI / EC findings](docs/ACPI_EC_FINDINGS.md)**
+- **[Captured log excerpts](logs/)**
+- **[Focused ACPI extracts](acpi/README.md)**
+- **[Upstream bug report draft](BUG_REPORT.md)**
+- **[Known-good system state](docs/SYSTEM_STATE.md)**
+- **[Next experiments](docs/NEXT_STEPS.md)**
 
 ## Hardware / software
 
@@ -47,6 +59,8 @@ The machine is currently configured to prefer `s2idle`:
 GRUB_CMDLINE_LINUX_DEFAULT="quiet splash acpi=force mem_sleep_default=s2idle acpi_backlight=native"
 ```
 
+Only `mem_sleep_default=s2idle` is part of the workaround. `acpi=force` and `acpi_backlight=native` were already present in the machine's configuration and are **not** presented here as part of the suspend workaround.
+
 After reboot:
 
 ```bash
@@ -66,7 +80,7 @@ Close lid → suspend using s2idle
 Open lid  → resume successfully
 ```
 
-`acpi=force` and `acpi_backlight=native` were already present in the machine's configuration and are **not** presented here as part of the suspend workaround.
+For the exact installation, verification, temporary-test, and rollback procedure, see **[docs/WORKAROUND.md](docs/WORKAROUND.md)**.
 
 ## What was ruled out
 
@@ -107,13 +121,27 @@ During an `s2idle` test with an RTC alarm as a safety wake source, pressing the 
 
 This points toward an issue in the **firmware / embedded-controller / ACPI wake-routing path for internal wake sources**, rather than a general inability of Linux to resume from `s2idle`.
 
+## Evidence snapshot
+
+Short preserved excerpts are stored separately so readers can distinguish captured evidence from interpretation:
+
+- [`logs/deep-suspend-failure.txt`](logs/deep-suspend-failure.txt) — failed `deep` transition excerpts.
+- [`logs/s2idle-rtc-wake.txt`](logs/s2idle-rtc-wake.txt) — successful RTC-backed `s2idle` wake excerpts.
+- [`logs/pm-trace.txt`](logs/pm-trace.txt) — `pm_trace` output and why the USB hash was not accepted as root cause.
+- [`logs/aml-trace-power-button.txt`](logs/aml-trace-power-button.txt) — AML tracer verification and Power-button s2idle result.
+
+These are intentionally labeled as **captured excerpts**, not complete raw journal archives.
+
 ## Documentation
 
 - [Full investigation](INVESTIGATION.md)
+- [Practical workaround](docs/WORKAROUND.md)
 - [Controlled test matrix](docs/TEST_MATRIX.md)
 - [ACPI / EC findings](docs/ACPI_EC_FINDINGS.md)
+- [Focused ACPI extracts](acpi/README.md)
 - [Final system state](docs/SYSTEM_STATE.md)
 - [Next experiments](docs/NEXT_STEPS.md)
+- [Upstream bug report draft](BUG_REPORT.md)
 - [Changelog](CHANGELOG.md)
 
 ## Safety note
