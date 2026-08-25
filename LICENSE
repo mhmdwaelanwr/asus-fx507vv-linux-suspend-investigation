@@ -1,0 +1,41 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 mhmdwaelanwr
+
+Except where otherwise noted, the original documentation, investigation notes,
+test matrices, diagrams, and written analysis in this repository are licensed
+under the Creative Commons Attribution 4.0 International Public License.
+
+You are free to:
+
+- Share — copy and redistribute the material in any medium or format.
+- Adapt — remix, transform, and build upon the material for any purpose,
+  including commercially.
+
+Under the following terms:
+
+- Attribution — You must give appropriate credit, provide a link to the
+  license, and indicate if changes were made. You may do so in any reasonable
+  manner, but not in any way that suggests the licensor endorses you or your
+  use.
+
+Full legal terms:
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+Human-readable summary:
+https://creativecommons.org/licenses/by/4.0/
+
+Suggested attribution:
+
+  "ASUS TUF Gaming F15 FX507VV — Linux Suspend/Resume Investigation",
+  by mhmdwaelanwr, licensed under CC BY 4.0.
+  https://github.com/mhmdwaelanwr/asus-fx507vv-linux-suspend-investigation
+
+Scope notes:
+
+- This license applies to original material authored for this repository.
+- Third-party trademarks, quoted material, firmware/driver names, and other
+  third-party content remain subject to their respective rights.
+- Future source code or scripts may be licensed separately; where a file
+  carries a separate license or SPDX identifier, that file-specific license
+  takes precedence.
