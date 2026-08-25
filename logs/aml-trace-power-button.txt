@@ -1,0 +1,44 @@
+ASUS TUF Gaming F15 FX507VV
+ACPI AML trace — EC path and internal Power-button s2idle test
+
+NOTE:
+This file contains preserved trace excerpts and the observed test outcome. It is not the complete raw kernel log.
+
+1) Tracer verification while the system was awake
+
+General ACPI AML tracing was enabled. Unplugging and reconnecting AC power produced execution through the expected EC GPE path:
+
+Method Begin \_GPE._L02
+Method Begin \_SB.PC00.LPCB.ECLV
+Method Begin \_SB.PC00.LPCB.CKEV
+Method Begin \_SB.PC00.LPCB.GEVT
+Method Begin \_SB.PC00.LPCB.LEVN
+Method Begin \_SB.PC00.LPCB.LGPA
+...
+Method End \_GPE._L02
+
+This demonstrated that the AML tracer was working and that GPE02 actively dispatches EC events while the machine is awake.
+
+2) Controlled internal Power-button test during s2idle
+
+Test structure:
+- select s2idle;
+- arm an RTC alarm as a backup wake source;
+- suspend with systemd;
+- press the internal Power button once during s2idle;
+- wait for RTC recovery;
+- inspect the AML and PM trace.
+
+Observed result:
+- the internal Power-button press did not wake the machine;
+- no expected \_GPE._L02 execution was observed at the time of that press;
+- the machine later resumed when the RTC alarm fired.
+
+Relevant wake excerpt:
+
+PM: Triggering wakeup from IRQ 9
+ACPI: PM: ACPI fixed event wakeup
+PM: suspend exit
+
+Interpretation:
+The normal EC/GPE02 AML path is demonstrably alive while awake, but was not observed at the Power-button press during s2idle. This is consistent with a firmware / EC / ACPI wake-routing issue before the normal Linux PWRB notification path. It is evidence, not absolute proof of the exact firmware defect.
