@@ -1,0 +1,27 @@
+#!/bin/busybox sh
+/bin/busybox --install -s /bin
+mount -t proc proc /proc || exit 1
+mount -t sysfs sysfs /sys || exit 1
+mount -t devtmpfs devtmpfs /dev || exit 1
+echo POWERLAB_SUSPEND_BOOT
+cat /sys/power/state
+cat /sys/power/mem_sleep
+for rtc in /sys/class/rtc/rtc*; do
+    [ -w "$rtc/wakealarm" ] || continue
+    [ -w "$rtc/device/power/wakeup" ] || continue
+    echo enabled > "$rtc/device/power/wakeup" || continue
+    echo 0 > "$rtc/wakealarm" || continue
+    echo +10 > "$rtc/wakealarm" || continue
+    echo POWERLAB_RTC_ARMED
+    echo s2idle > /sys/power/mem_sleep || break
+    echo POWERLAB_SUSPEND_ENTER
+    if echo mem > /sys/power/state; then
+        echo POWERLAB_SUSPEND_RETURN
+    else
+        echo POWERLAB_SUSPEND_ERROR
+    fi
+    echo 0 > "$rtc/wakealarm"
+    break
+done
+echo POWERLAB_PROBE_END
+exec sleep 300
