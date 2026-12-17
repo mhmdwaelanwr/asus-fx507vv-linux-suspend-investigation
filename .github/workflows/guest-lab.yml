@@ -1,0 +1,40 @@
+name: Linux guest ACPI lab
+on:
+  push:
+    branches: ['research/exp-003-004-guest', main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install guest dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 busybox-static cpio linux-image-generic
+          dpkg-query -W qemu-system-x86 busybox-static linux-image-generic
+      - name: Build minimal initramfs
+        run: |
+          mkdir -p guest-root/{bin,proc,sys,dev}
+          cp /bin/busybox guest-root/bin/
+          cp emulator/qemu/guest-init guest-root/init
+          chmod +x guest-root/init
+          (cd guest-root && find . -print0 | cpio --null -o -H newc) | gzip > guest-initrd.gz
+          kernel=$(find /boot -maxdepth 1 -name 'vmlinuz-*-generic' | sort -V | tail -1)
+          test -n "$kernel"
+          sudo cp "$kernel" guest-kernel
+          sudo chmod a+r guest-kernel
+          sha256sum guest-kernel guest-initrd.gz
+      - name: Test guest boot and ACPI input
+        run: |
+          set -o pipefail
+          GUEST_KERNEL="$PWD/guest-kernel" GUEST_INITRD="$PWD/guest-initrd.gz" python3 emulator/qemu/test_guest.py -v 2>&1 | tee guest.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guest-acpi-log
+          path: guest.log
