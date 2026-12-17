@@ -1,38 +1,16 @@
-# Research checkpoint
+# Research checkpoint — 2026-12-17
 
-Date: 2026-12-17. Baseline reviewed: `af03d3f22927a8c284c447a71d1cc78fd3116be2`.
+Original baseline: af03d3f22927a8c284c447a71d1cc78fd3116be2. Preserve original evidence. No physical root cause established. Separate deep/S3 failure from s2idle internal button failure.
 
-## Observations and limits
-
-- Existing ACPI_EC_FINDINGS.md records an awake EC dispatch trace and a failed internal power-button wake during s2idle followed by RTC recovery. Absence of the expected AML trace does not distinguish absent EC signaling, GPE masking, IRQ delivery, deferred handling, or tracing limitations.
-- Keep deep/S3 resume failure separate from s2idle power-button wake failure. Low Power S0 Idle capability does not establish actual S0ix residency.
-- Original evidence is unchanged. No new hardware result or root cause is claimed.
-
-## Lab milestone L01: synthetic AML dispatch
-
-Status: blocked on runtime dependencies. Local environment inspection found no iasl, acpiexec, qemu-system-x86_64, Docker, or /dev/kvm. Package-index update attempt timed out. No AML experiment executed.
-
-Acceptance criteria:
-1. Provision ACPICA tools (iasl and acpiexec), record exact versions and OS. Use a disposable workspace, never override host ACPI tables.
-2. Write an original synthetic ASL table with a PNP0C0C device and a dispatch method accepting an integer event. Define an observable notification counter or interpreter notification output. Event 0x18 should generate exactly one 0x80 notification; an unrelated event must not generate that notification. Label this a model, not extracted ASUS firmware.
-3. Compile with iasl, run both cases in acpiexec, assert outcomes and preserve complete stdout/stderr and exit codes. Add a negative control that fails when the expected mapping is deliberately changed.
-4. Run the same tests in CI on a temporary branch, record dependency versions, and merge only after successful verification. Use bounded execution and no host suspend or privileged operations.
-5. Next milestone: QEMU Q35/OVMF guest with controlled ACPI event injection. Separate interpreter behavior from guest IRQ/GPE delivery and physical platform wake behavior. TCG may be used without KVM, but cannot validate ASUS EC hardware or S0ix residency.
+## Verified cloud experiments
+- EXP001 synthetic AML: PR #2 merged, run 50122152778 passed positive, unrelated and mutation controls.
+- EXP002 Q35 QMP: PR #3 merged, run 50122503264 passed command acceptance, not guest delivery.
+- EXP003/004 guest boot and awake KEY_POWER press/release: PR #4 merged, run 50124153562 passed.
+- EXP005/006 abstract Python EC/GPE model: PR #5 merged, run 50125330202 four tests passed. Actual QEMU EC/SCI integration remains open.
+- EXP007 preliminary RTC s2idle: PR #6 open, run 50126214391 failed to observe resume within 100 seconds. RTC armed and kernel suspend entry observed; console suspended. Not proof of missing IRQ or ASUS defect.
+- Current diagnostic matrix head 24b3541c7316dda9052e28a80501edd052ecdefb, run 50127952002 pending at checkpoint: awake IRQ snapshots, HPET on/off, no_console_suspend.
 
 ## Resume queue
+Read current main and PR #6 head first. Inspect matrix raw logs and artifacts, compare RTC IRQ counts, preserve failures. Add RTC-disabled and power-button-plus-fallback controls and repeat. Actual QEMU EC/GPE delivery remains open; do not substitute abstract model results. Review exact Linux/QEMU source versions. Physical keyboard transport and paired wake traces require user cooperation. Never suspend CI host or modify physical firmware. Merge only verified changes.
 
-- L01: provision ACPICA, implement and verify synthetic dispatch test.
-- L02: CI and reproducible dependency manifest; retain test artifacts.
-- H01: identify internal keyboard transport and collect read-only wake configuration on the real device with user cooperation (see NEXT_STEPS.md).
-- H02: design paired RTC-only and power-button-plus-RTC experiments with GPE/IRQ counters and trace coverage controls. Do not claim RTC recovery is guaranteed.
-- Review Linux ACPI EC, button, sleep and suspend paths at the exact tested kernel revisions before attributing failure to firmware.
-
-## Reference entry points (pending source review)
-
-- https://github.com/acpica/acpica
-- https://github.com/qemu/qemu
-- https://github.com/tianocore/edk2
-- https://github.com/torvalds/linux/tree/master/drivers/acpi
-- https://docs.kernel.org/admin-guide/pm/sleep-states.html
-
-Completion requires physical validation; synthetic success alone is not a fix. Next cycle must read current HEAD and this checkpoint before continuing.
+Earlier local dependency availability claims were not independently verified here; cloud CI evidence supersedes them. No physical fix or S0ix residency claim.
