@@ -14,3 +14,6 @@ Original baseline: af03d3f22927a8c284c447a71d1cc78fd3116be2. Preserve original e
 Read current main and PR #6 head first. Inspect matrix raw logs and artifacts, compare RTC IRQ counts, preserve failures. Add RTC-disabled and power-button-plus-fallback controls and repeat. Actual QEMU EC/GPE delivery remains open; do not substitute abstract model results. Review exact Linux/QEMU source versions. Physical keyboard transport and paired wake traces require user cooperation. Never suspend CI host or modify physical firmware. Merge only verified changes.
 
 Earlier local dependency availability claims were not independently verified here; cloud CI evidence supersedes them. No physical fix or S0ix residency claim.
+
+## Latest handoff
+Run 50127952002: awake IRQ8 3 -> 622; HPET on/off both timed out. Run 50129204306: armed awake IRQ8 1 -> 622, unarmed 1 -> 1; both HPET variants again timed out. These are virtual guest observations, not ASUS root cause. PR #6 head 07496c29d8639ec99f3f1e983867df3dbc3ae0e7 adds QMP powerdown after suspend entry; run 50130581619 pending. Check actual raw logs and distinguish QMP acceptance, wake source and resume. RTC fallback attribution still unverified. Prioritize negative suspend control, source review and physical evidence; avoid repeatedly rerunning unchanged failing cases. Reconcile main before merging PR #6.
