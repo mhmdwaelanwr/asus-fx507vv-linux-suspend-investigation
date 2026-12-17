@@ -1,0 +1,14 @@
+name: Synthetic EC GPE model
+on:
+  push:
+    branches: ['research/exp-005-006-ec-gpe', main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  model:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s tests -p test_ec_gpe_model.py -v
