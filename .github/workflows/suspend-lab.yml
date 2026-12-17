@@ -1,0 +1,42 @@
+name: Guest RTC suspend probe
+on:
+  push:
+    branches: ['research/exp-007-suspend', main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rtc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 busybox-static cpio linux-image-generic
+          dpkg-query -W qemu-system-x86 busybox-static linux-image-generic
+      - name: Build guest
+        run: |
+          mkdir -p guest-root/{bin,proc,sys,dev}
+          cp /bin/busybox guest-root/bin/
+          cp emulator/qemu/suspend-init guest-root/init
+          chmod +x guest-root/init
+          (cd guest-root && find . -print0 | cpio --null -o -H newc) | gzip > guest-initrd.gz
+          kernel=$(find /boot -maxdepth 1 -name 'vmlinuz-*-generic' | sort -V | tail -1)
+          test -n "$kernel"
+          sudo cp "$kernel" guest-kernel
+          sudo chmod a+r guest-kernel
+          sha256sum guest-kernel guest-initrd.gz
+      - name: Run bounded RTC probe
+        run: |
+          set -o pipefail
+          python3 emulator/qemu/test_suspend.py 2>&1 | tee suspend-result.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guest-suspend-evidence
+          path: |
+            suspend-result.log
+            suspend-serial.log
