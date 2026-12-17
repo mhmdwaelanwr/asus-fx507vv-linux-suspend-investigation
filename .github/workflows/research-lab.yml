@@ -1,0 +1,28 @@
+name: Synthetic AML research lab
+on:
+  push:
+    branches: ['research/**', main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  aml:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ACPICA
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y acpica-tools
+          dpkg-query -W acpica-tools
+      - name: Run synthetic dispatch test
+        run: |
+          set -o pipefail
+          python3 -m unittest discover -s tests -v 2>&1 | tee experiment.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aml-experiment-log
+          path: experiment.log
