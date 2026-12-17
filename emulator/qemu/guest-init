@@ -1,0 +1,16 @@
+#!/bin/busybox sh
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+echo "POWERLAB_BOOT_READY"
+# Read Linux input events from the ACPI power button, not QMP output.
+for dev in /sys/class/input/event*; do
+    [ -f "$dev/device/name" ] || continue
+    if [ "$(cat "$dev/device/name")" = "Power Button" ]; then
+        echo "POWERLAB_INPUT_READY"
+        exec od -An -tx1 -w24 -v "/dev/${dev##*/}"
+    fi
+done
+echo "POWERLAB_NO_BUTTON"
+exec sleep 300
