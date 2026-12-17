@@ -11,8 +11,12 @@ for rtc in /sys/class/rtc/rtc*; do
     [ -w "$rtc/device/power/wakeup" ] || continue
     echo enabled > "$rtc/device/power/wakeup" || continue
     echo 0 > "$rtc/wakealarm" || continue
-    echo +10 > "$rtc/wakealarm" || continue
-    echo POWERLAB_RTC_ARMED
+    if grep -q powerlab.noalarm /proc/cmdline; then
+        echo POWERLAB_RTC_UNARMED
+    else
+        echo +10 > "$rtc/wakealarm" || continue
+        echo POWERLAB_RTC_ARMED
+    fi
     cat "$rtc/wakealarm" "$rtc/device/power/wakeup"
     if grep -q powerlab.awake /proc/cmdline; then
         echo POWERLAB_IRQ_BEFORE
