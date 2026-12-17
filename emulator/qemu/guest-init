@@ -1,0 +1,20 @@
+#!/bin/busybox sh
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+echo "POWERLAB_BOOT_READY"
+for dev in /sys/class/input/event*; do
+    [ -f "$dev/device/name" ] || continue
+    if [ "$(cat "$dev/device/name")" = "Power Button" ]; then
+        node="/dev/input/${dev##*/}"
+        [ -c "$node" ] || continue
+        exec 3<"$node" || continue
+        echo "POWERLAB_INPUT_READY"
+        while true; do
+            dd bs=24 count=1 <&3 2>/dev/null | od -An -tx1 -v
+        done
+    fi
+done
+echo "POWERLAB_NO_BUTTON"
+exec sleep 300
