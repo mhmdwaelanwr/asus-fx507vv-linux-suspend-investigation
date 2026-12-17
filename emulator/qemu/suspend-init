@@ -13,6 +13,16 @@ for rtc in /sys/class/rtc/rtc*; do
     echo 0 > "$rtc/wakealarm" || continue
     echo +10 > "$rtc/wakealarm" || continue
     echo POWERLAB_RTC_ARMED
+    cat "$rtc/wakealarm" "$rtc/device/power/wakeup"
+    if grep -q powerlab.awake /proc/cmdline; then
+        echo POWERLAB_IRQ_BEFORE
+        cat /proc/interrupts
+        sleep 12
+        echo POWERLAB_IRQ_AFTER
+        cat /proc/interrupts
+        echo 0 > "$rtc/wakealarm"
+        break
+    fi
     echo s2idle > /sys/power/mem_sleep || break
     echo POWERLAB_SUSPEND_ENTER
     if echo mem > /sys/power/state; then
