@@ -19,22 +19,23 @@ class DispatchTest(unittest.TestCase):
             print(output)
             values = re.findall(r"(?i)\[Integer\]\s*=\s*([0-9a-f]+)\b", output)
             self.assertEqual(len(values), 1, "Expected exactly one integer result")
-            return int(values[0], 16)
+            notifications = re.findall(r"Received a Device Notify on \[PWRB\].*?Value 0x80\b", output)
+            return int(values[0], 16), len(notifications)
 
     def test_dispatch(self):
         source = SOURCE.read_text()
         for event, expected in [("0x18", 1), ("0x19", 0)]:
             with self.subTest(event=event):
-                self.assertEqual(self.evaluate(source, event), expected)
+                self.assertEqual(self.evaluate(source, event), (expected, expected))
 
     def test_mutated_mapping_is_detected(self):
         source = SOURCE.read_text()
         self.assertEqual(source.count("Arg0 == 0x18"), 1)
         mutated = source.replace("Arg0 == 0x18", "Arg0 == 0x19")
         observed = self.evaluate(mutated, "0x18")
-        self.assertEqual(observed, 0)
+        self.assertEqual(observed, (0, 0))
         with self.assertRaises(AssertionError):
-            self.assertEqual(observed, 1)
+            self.assertEqual(observed, (1, 1))
 
 if __name__ == "__main__":
     unittest.main()
