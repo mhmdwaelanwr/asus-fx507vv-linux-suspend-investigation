@@ -39,4 +39,4 @@ jobs:
           name: guest-suspend-evidence
           path: |
             suspend-result.log
-            suspend-serial.log
+            suspend-serial-*.log
