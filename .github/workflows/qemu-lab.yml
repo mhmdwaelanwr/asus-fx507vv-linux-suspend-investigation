@@ -1,0 +1,27 @@
+name: QEMU QMP smoke lab
+on:
+  push:
+    branches: ['research/exp-002-qemu', main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qmp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86
+          qemu-system-x86_64 --version
+      - name: QMP smoke test
+        run: |
+          set -o pipefail
+          timeout 60 python3 emulator/qemu/test_qmp.py -v 2>&1 | tee qmp.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qmp-smoke-log
+          path: qmp.log
